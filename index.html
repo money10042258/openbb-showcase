@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-Hant"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
+<title>OpenBB 金融數據平台 — 學習展示</title>
+<style>
+:root{--bg:#f4f6f8;--panel:#fff;--ink:#17202a;--muted:#5d6b7a;--line:#dde4ea;--accent:#0b6e4f;--accent2:#1457d9;--chip:#eef2f5;--code:#101820;--codeink:#c8f7dc;--up:#0b8a4b;--down:#d33}
+@media(prefers-color-scheme:dark){:root{--bg:#10151b;--panel:#1a222c;--ink:#eef3f7;--muted:#9fb0c0;--line:#2b3846;--chip:#232f3c}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.55}
+.wrap{max-width:1240px;margin:auto;padding:14px 14px 50px}
+.honest{background:#fff4e5;border:1.5px solid #f0b35e;color:#6b4400;border-radius:12px;padding:10px 14px}
+@media(prefers-color-scheme:dark){.honest{background:#2a2113;color:#f5cf8f}}
+h1{margin:16px 0 4px;font-size:clamp(1.5rem,4vw,2.2rem)}h1 span{color:var(--accent)}
+.lede{color:var(--muted);max-width:64em}
+.bar,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+label{font-size:.85rem;color:var(--muted);display:block}
+input,select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:42px}
+button{background:var(--accent);color:#fff;border:0;cursor:pointer;font-weight:700}
+button.alt{background:var(--accent2)}button.ghost{background:var(--chip);color:var(--ink)}
+.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tabs button{background:var(--chip);color:var(--ink)}.tabs button.on{background:var(--accent);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.kpi{background:var(--chip);border-radius:12px;padding:12px}.kpi b{font-size:1.35rem;display:block}
+table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
+.scroll{overflow:auto}canvas{width:100%;height:320px;display:block}
+pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:12px;overflow:auto}
+.tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--chip);white-space:nowrap}
+.mock{color:#b45309}.ok{color:var(--up)}.blocked{color:var(--down)}
+small{color:var(--muted)}
+</style></head><body><div class="wrap">
+<div class="honest"><b>誠實標示：</b>本站依 OpenBB（OpenBB-finance/OpenBB，約 77,116 星）公開文件／README 重現，<b>不是原版軟體</b>，未安裝、未執行原版。所有數字為<b>示範數據（mock）</b>，由固定種子在本頁產生，不可作為投資依據。原版價值在於把 100+ 數據供應商統一成一套 Python SDK／REST API／MCP 介面。</div>
+<h1><span>OpenBB</span> 金融數據平台</h1>
+<p class="lede">核心迴圈：選資產類別與代號 → 選供應商（provider）→ 查詢 → 圖表與表格 → 匯出 CSV／JSON，並同步顯示對應的原版 Python 呼叫寫法 <code>obb.*</code>。換任何參數都會即時重算。</p>
+
+<div class="bar">
+<div><label>資產類別</label><select id="asset"><option value="equity">股票 equity</option><option value="crypto">加密貨幣 crypto</option><option value="currency">外匯 currency</option><option value="economy">宏觀 economy</option></select></div>
+<div><label>代號 symbol</label><select id="symbol"></select></div>
+<div><label>供應商 provider（示範）</label><select id="provider"><option>cboe</option><option>nasdaq</option><option>sec</option><option>fred</option><option>oecd</option><option>yfinance</option><option>fmp</option></select></div>
+<div><label>期間（天）</label><select id="days"><option>30</option><option selected>90</option><option>180</option><option>365</option></select></div>
+<div><label>技術指標</label><select id="ind"><option value="none">無</option><option value="sma" selected>SMA 20</option><option value="ema">EMA 20</option><option value="rsi">RSI 14</option><option value="macd">MACD</option></select></div>
+<button id="run">▶ 查詢</button>
+<button class="alt" id="csv">匯出 CSV</button>
+<button class="ghost" id="json">匯出 JSON</button>
+</div>
+
+<div class="tabs" id="tabs">
+<button data-t="price" class="on">報價／歷史價格</button><button data-t="fund">財報基本面</button>
+<button data-t="macro">宏觀指標</button><button data-t="screen">選股篩選 screener</button>
+<button data-t="news">新聞 news</button><button data-t="cover">覆蓋清單</button>
+</div>
+
+<section id="tab-price">
+<div class="grid" id="kpis"></div>
+<div class="card"><h3 id="chartTitle"></h3><canvas id="chart" width="1100" height="320"></canvas>
+<small>藍線＝收盤價（示範數據）；橘線＝所選技術指標（RSI／MACD 為副圖刻度示意，數值見下表）。</small></div>
+<div class="card scroll"><h3>歷史價格表（最近 15 筆）</h3><table id="ptable"></table></div>
+</section>
+
+<section id="tab-fund" hidden>
+<div class="card scroll"><h3>損益表 income／資產負債表 balance／現金流 cash／比率 ratios（示範數據，單位：十億美元）</h3><table id="ftable"></table>
+<small>對應原版：<code>obb.equity.fundamental.income / balance / cash / ratios</code>。</small></div>
+</section>
+
+<section id="tab-macro" hidden>
+<div class="grid" id="macroKpis"></div>
+<div class="card scroll"><h3>宏觀序列（示範數據）</h3><table id="mtable"></table>
+<small>對應原版：<code>obb.economy.cpi / gdp.nominal / fred_series</code>（FRED 需免費 API key，本站 mock）。</small></div>
+</section>
+
+<section id="tab-screen" hidden>
+<div class="bar"><div><label>最低 ROE %</label><input id="minRoe" type="number" value="10" style="width:110px"></div>
+<div><label>最高 P/E</label><input id="maxPe" type="number" value="40" style="width:110px"></div>
+<button id="screenBtn">篩選</button><span id="screenInfo"></span></div>
+<div class="card scroll"><table id="stable"></table><small>對應原版：<code>obb.equity.screener</code>。示範股票池 12 檔。</small></div>
+</section>
+
+<section id="tab-news" hidden>
+<div class="card"><h3>公司新聞（示範標題，非真實新聞）</h3><ul id="newsList"></ul>
+<small>對應原版：<code>obb.news.company</code>。</small></div>
+</section>
+
+<section id="tab-cover" hidden>
+<div class="card scroll"><h3>覆蓋清單（依原版公開文件／README 盤點編號）</h3><table id="ctable"></table>
+<p id="coverSummary"></p></div>
+</section>
+
+<div class="card"><h3>對應的原版 Python 寫法（照文件，未執行）</h3><pre id="code"></pre>
+<small>安裝（原版文件）：<code>pip install "openbb[routers]"</code>；REST API：<code>openbb-api</code>（127.0.0.1:6900）；MCP：<code>openbb-mcp</code>。本站不執行以上任何指令。</small></div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const SYMBOLS={equity:["AAPL","MSFT","NVDA","TSLA","2330.TW"],crypto:["BTC-USD","ETH-USD","SOL-USD"],currency:["EURUSD","USDJPY","USDTWD"],economy:["CPI","GDP","FEDFUNDS","UNRATE"]};
+const BASE={AAPL:230,MSFT:430,NVDA:140,TSLA:250,"2330.TW":1050,"BTC-USD":97000,"ETH-USD":3400,"SOL-USD":210,EURUSD:1.08,USDJPY:155,USDTWD:32.5,CPI:315,GDP:29000,FEDFUNDS:4.5,UNRATE:4.1};
+function seedRand(s){let h=2166136261;for(const c of s)h=(h^c.charCodeAt(0))*16777619>>>0;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296}}
+let rows=[];
+function gen(){
+ const sym=$("symbol").value,days=+$("days").value,rnd=seedRand(sym+$("provider").value);
+ let p=BASE[sym]||100;rows=[];const today=new Date("2026-12-31");
+ for(let i=days-1;i>=0;i--){const d=new Date(today-i*864e5);const drift=(rnd()-.47)*.03;p*=1+drift;
+  rows.push({date:d.toISOString().slice(0,10),open:+(p*(1+(rnd()-.5)*.01)).toFixed(2),high:+(p*1.012).toFixed(2),low:+(p*.988).toFixed(2),close:+p.toFixed(2),volume:Math.round(1e6+rnd()*9e6)});}
+ render();
+}
+function sma(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
+function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))}
+function rsi(a,n=14){return a.map((_,i)=>{if(i<n)return null;let g=0,l=0;for(let j=i-n+1;j<=i;j++){const d=a[j]-a[j-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)})}
+function indicator(closes){const t=$("ind").value;
+ if(t==="sma")return sma(closes,20);if(t==="ema")return ema(closes,20);
+ if(t==="rsi")return rsi(closes);if(t==="macd"){const f=ema(closes,12),s=ema(closes,26);return closes.map((_,i)=>f[i]-s[i])}return closes.map(()=>null)}
+function render(){
+ const sym=$("symbol").value,closes=rows.map(r=>r.close),ind=indicator(closes);
+ const last=rows.at(-1),prev=rows.at(-2),chg=(last.close/prev.close-1)*100;
+ const hi=Math.max(...closes),lo=Math.min(...closes);
+ $("kpis").innerHTML=[["最新價（mock）",last.close],["日漲跌",(chg>=0?"+":"")+chg.toFixed(2)+"%"],["期間最高",hi.toFixed(2)],["期間最低",lo.toFixed(2)],["成交量",last.volume.toLocaleString()]]
+  .map(([k,v])=>`<div class="kpi"><small>${k}</small><b style="color:${k==="日漲跌"?(chg>=0?"var(--up)":"var(--down)"):"inherit"}">${v}</b></div>`).join("");
+ $("chartTitle").textContent=`${sym} 歷史價格（${$("asset").value}，provider=${$("provider").value}，示範數據）`;
+ draw(closes,ind);
+ $("ptable").innerHTML="<tr><th>日期</th><th>開</th><th>高</th><th>低</th><th>收</th><th>量</th><th>指標</th></tr>"+
+  rows.slice(-15).map((r,i)=>{const idx=rows.length-15+i;return `<tr><td>${r.date}</td><td>${r.open}</td><td>${r.high}</td><td>${r.low}</td><td><b>${r.close}</b></td><td>${r.volume.toLocaleString()}</td><td>${ind[idx]==null?"—":ind[idx].toFixed(2)}</td></tr>`}).join("");
+ fund(sym);macro();news(sym);code(sym);
+}
+function draw(closes,ind){const c=$("chart"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
+ const line=(data,color,scale)=>{const vals=data.filter(v=>v!=null);if(!vals.length)return;
+  const mn=scale?scale[0]:Math.min(...vals),mx=scale?scale[1]:Math.max(...vals);
+  x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();let started=false;
+  data.forEach((v,i)=>{if(v==null)return;const px=30+i*(c.width-60)/(data.length-1),py=20+(mx-v)/(mx-mn||1)*(c.height-50);
+   started?x.lineTo(px,py):x.moveTo(px,py);started=true});x.stroke()};
+ x.strokeStyle="#8883";for(let i=0;i<5;i++){const y=20+i*(c.height-50)/4;x.beginPath();x.moveTo(30,y);x.lineTo(c.width-30,y);x.stroke()}
+ line(closes,"#1457d9");
+ const t=$("ind").value;
+ if(t==="rsi")line(ind,"#e67e22",[0,100]);else if(t==="macd")line(ind,"#e67e22");else line(ind,"#e67e22");
+}
+function fund(sym){const rnd=seedRand(sym+"fund");const q=["2025Q4","2026Q1","2026Q2","2026Q3"];
+ const row=(name,base,fmt=v=>v.toFixed(1))=>`<tr><td>${name}</td>${q.map(()=>`<td>${fmt(base*(0.9+rnd()*0.25))}</td>`).join("")}</tr>`;
+ $("ftable").innerHTML=`<tr><th>項目</th>${q.map(x=>`<th>${x}</th>`).join("")}</tr>`+
+  row("營收 revenue",90)+row("淨利 net income",24)+row("EPS",1.6,v=>v.toFixed(2))+
+  row("總資產 total assets",350)+row("總負債 total liabilities",260)+row("股東權益 equity",90)+
+  row("營業現金流 operating CF",28)+row("自由現金流 FCF",22)+
+  row("P/E",30,v=>v.toFixed(1))+row("ROE %",45,v=>v.toFixed(1))+row("負債權益比 D/E",1.8,v=>v.toFixed(2));}
+function macro(){const items=[["CPI 消費者物價指數",315.4,"+2.7% YoY"],["GDP 名目（十億美元）",29_800,"+2.4%"],["聯邦基金利率 %",4.5,"—"],["失業率 %",4.1,"—"],["10 年期公債殖利率 %",4.25,"—"]];
+ $("macroKpis").innerHTML=items.map(([k,v,d])=>`<div class="kpi"><small>${k}（mock）</small><b>${v.toLocaleString()}</b><small>${d}</small></div>`).join("");
+ $("mtable").innerHTML="<tr><th>月份</th><th>CPI</th><th>失業率%</th><th>政策利率%</th></tr>"+
+  Array.from({length:12},(_,i)=>`<tr><td>2026-${String(i+1).padStart(2,"0")}</td><td>${(308+i*0.65).toFixed(1)}</td><td>${(4.3-i*0.02).toFixed(2)}</td><td>${(5.0-i*0.045).toFixed(2)}</td></tr>`).join("");}
+const POOL=[["AAPL",32,145],["MSFT",36,38],["NVDA",55,115],["TSLA",62,12],["AMZN",38,22],["META",27,34],["GOOGL",24,30],["AMD",48,4],["NFLX",44,32],["AVGO",52,28],["COST",55,31],["JPM",13,17]];
+function screen(){const mr=+$("minRoe").value,mp=+$("maxPe").value;
+ const kept=POOL.filter(([,pe,roe])=>roe>=mr&&pe<=mp);
+ $("screenInfo").textContent=`股票池 ${POOL.length} 檔 → 符合 ${kept.length} 檔（mock）`;
+ $("stable").innerHTML="<tr><th>代號</th><th>P/E</th><th>ROE %</th></tr>"+kept.map(([s,pe,roe])=>`<tr><td>${s}</td><td>${pe}</td><td>${roe}</td></tr>`).join("");}
+function news(sym){$("newsList").innerHTML=[`${sym} 公布季度財報，市場關注毛利率走勢（示範標題）`,`分析師調整 ${sym} 目標價，引用供應鏈調查（示範標題）`,`${sym} 新產品發表會排程公布（示範標題）`].map(t=>`<li>${t}</li>`).join("")}
+function code(sym){const a=$("asset").value,p=$("provider").value,d=$("days").value;
+ const call=a==="economy"?`obb.economy.${sym==="CPI"?"cpi":sym==="GDP"?"gdp.nominal":"fred_series"}(provider="${p}")`
+  :`obb.${a}.price.historical("${sym}", provider="${p}")`;
+ $("code").textContent=`from openbb import obb\n\n# ${a} 歷史價格（最近 ${d} 天，示範對照）\ndf = ${call}.to_dataframe()\nprint(df.tail())\n\n# 財報與比率\nincome = obb.equity.fundamental.income("${a==="equity"?sym:"AAPL"}", provider="sec", limit=4).to_dataframe()\nratios = obb.equity.fundamental.ratios("${a==="equity"?sym:"AAPL"}", limit=4).to_dataframe()\n\n# 技術指標\nsma = obb.technical.sma(data=df, length=20)\nrsi = obb.technical.rsi(data=df, length=14)`;}
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+$("csv").onclick=()=>download(`${$("symbol").value}-mock.csv`,"date,open,high,low,close,volume\n"+rows.map(r=>Object.values(r).join(",")).join("\n"),"text/csv");
+$("json").onclick=()=>download(`${$("symbol").value}-mock.json`,JSON.stringify({symbol:$("symbol").value,provider:$("provider").value,mock:true,rows},null,2),"application/json");
+function fillSymbols(){$("symbol").innerHTML=SYMBOLS[$("asset").value].map(s=>`<option>${s}</option>`).join("");gen()}
+$("asset").onchange=fillSymbols;
+["symbol","provider","days","ind"].forEach(id=>$(id).onchange=gen);
+$("run").onclick=gen;$("screenBtn").onclick=screen;
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
+ document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
+ ["price","fund","macro","screen","news","cover"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.t);};
+
+const COVER=[
+["OBB-01","Python SDK 入口 from openbb import obb","子集","顯示對照程式碼，未執行原版"],
+["OBB-02","股票歷史價格 equity.price.historical","mock","圖表＋表格＋匯出，示範數據"],
+["OBB-03","即時報價 equity.price.quote","mock","KPI 最新價／漲跌"],
+["OBB-04","損益表 fundamental.income","mock","財報分頁"],
+["OBB-05","資產負債表 fundamental.balance","mock","財報分頁"],
+["OBB-06","現金流量表 fundamental.cash","mock","財報分頁"],
+["OBB-07","財務比率 fundamental.ratios（P/E、ROE、D/E）","mock","財報分頁＋篩選"],
+["OBB-08","公司簡介 fundamental.profile","子集","僅代號層級，未做簡介頁"],
+["OBB-09","股利 fundamental.dividends","blocked","未做：需供應商數據"],
+["OBB-10","分析師預估 estimates.consensus","blocked","未做：需供應商數據"],
+["OBB-11","機構持股 ownership.institutional","blocked","未做：需供應商數據"],
+["OBB-12","選股篩選 equity.screener","mock","ROE／P/E 篩選可操作"],
+["OBB-13","股票搜尋 equity.search","子集","代號下拉選單替代"],
+["OBB-14","加密貨幣 crypto.price.historical","mock","BTC/ETH/SOL"],
+["OBB-15","外匯 currency.price.historical","mock","EURUSD 等"],
+["OBB-16","宏觀 CPI economy.cpi","mock","宏觀分頁"],
+["OBB-17","宏觀 GDP economy.gdp.nominal","mock","宏觀分頁"],
+["OBB-18","FRED 序列 economy.fred_series","mock","利率／失業率；原版需免費 key"],
+["OBB-19","技術指標 technical.sma/ema","真算","由示範收盤價即時計算"],
+["OBB-20","技術指標 technical.rsi/macd","真算","由示範收盤價即時計算"],
+["OBB-21","新聞 news.company","mock","示範標題"],
+["OBB-22","選擇權 derivatives.options","blocked","未做：鏈數據量大"],
+["OBB-23","固定收益／公債 fixedincome、treasury","子集","宏觀頁含 10Y 殖利率 KPI"],
+["OBB-24","指數／ETF／基金 index、etf、funds","blocked","未做"],
+["OBB-25","供應商切換 provider 參數（100+ 供應商）","子集","7 個供應商選項，換了重算 mock"],
+["OBB-26","OBBject 輸出 to_dataframe/to_dict","子集","CSV／JSON 匯出對照"],
+["OBB-27","REST API openbb-api（:6900）","blocked","未執行原版，僅文件說明"],
+["OBB-28","MCP server openbb-mcp（AI agent）","blocked","未執行原版，僅文件說明"],
+["OBB-29","CLI 終端 openbb-cli","blocked","未執行原版"],
+["OBB-30","OpenBB Workspace 儀表板（商業版）","blocked","商業產品，未重現"],
+];
+$("ctable").innerHTML="<tr><th>編號</th><th>原版功能</th><th>狀態</th><th>說明</th></tr>"+
+ COVER.map(([n,f,s,d])=>`<tr><td>${n}</td><td style="text-align:left">${f}</td><td><span class="tag ${s==="blocked"?"blocked":s==="mock"?"mock":"ok"}">${s}</span></td><td style="text-align:left">${d}</td></tr>`).join("");
+const done=COVER.filter(c=>c[2]!=="blocked").length;
+$("coverSummary").innerHTML=`覆蓋率：<b>${done}/${COVER.length}（${Math.round(done/COVER.length*100)}%）</b>有可操作或子集呈現；其中真算（技術指標）2 項、mock 示範數據 ${COVER.filter(c=>c[2]==="mock").length} 項、子集 ${COVER.filter(c=>c[2]==="子集").length} 項、blocked ${COVER.filter(c=>c[2]==="blocked").length} 項（需原版執行／供應商 key／商業版，依規矩不執行不安裝）。`;
+fillSymbols();screen();
+</script></body></html>
