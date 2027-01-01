@@ -1,202 +1,376 @@
-<!doctype html>
-<html lang="zh-Hant"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="color-scheme" content="light dark"><link rel="icon" href="data:,">
-<title>OpenBB 金融數據平台 — 學習展示</title>
+<!DOCTYPE html>
+<html lang="zh-Hant"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>OpenBB 金融數據平台 — 學習展示（補滿版）</title>
 <style>
-:root{--bg:#f4f6f8;--panel:#fff;--ink:#17202a;--muted:#5d6b7a;--line:#dde4ea;--accent:#0b6e4f;--accent2:#1457d9;--chip:#eef2f5;--code:#101820;--codeink:#c8f7dc;--up:#0b8a4b;--down:#d33}
-@media(prefers-color-scheme:dark){:root{--bg:#10151b;--panel:#1a222c;--ink:#eef3f7;--muted:#9fb0c0;--line:#2b3846;--chip:#232f3c}}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:"Noto Sans TC",system-ui,sans-serif;line-height:1.55}
-.wrap{max-width:1240px;margin:auto;padding:14px 14px 50px}
-.honest{background:#fff4e5;border:1.5px solid #f0b35e;color:#6b4400;border-radius:12px;padding:10px 14px}
-@media(prefers-color-scheme:dark){.honest{background:#2a2113;color:#f5cf8f}}
-h1{margin:16px 0 4px;font-size:clamp(1.5rem,4vw,2.2rem)}h1 span{color:var(--accent)}
-.lede{color:var(--muted);max-width:64em}
-.bar,.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0}
-.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-label{font-size:.85rem;color:var(--muted);display:block}
-input,select,button{font:inherit;padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);min-height:42px}
-button{background:var(--accent);color:#fff;border:0;cursor:pointer;font-weight:700}
-button.alt{background:var(--accent2)}button.ghost{background:var(--chip);color:var(--ink)}
-.tabs{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.tabs button{background:var(--chip);color:var(--ink)}.tabs button.on{background:var(--accent);color:#fff}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
-.kpi{background:var(--chip);border-radius:12px;padding:12px}.kpi b{font-size:1.35rem;display:block}
-table{width:100%;border-collapse:collapse;font-size:.92rem}th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}th:first-child,td:first-child{text-align:left}
-.scroll{overflow:auto}canvas{width:100%;height:320px;display:block}
-pre{background:var(--code);color:var(--codeink);padding:14px;border-radius:12px;overflow:auto}
-.tag{font-size:.75rem;padding:2px 8px;border-radius:99px;background:var(--chip);white-space:nowrap}
-.mock{color:#b45309}.ok{color:var(--up)}.blocked{color:var(--down)}
-small{color:var(--muted)}
-</style></head><body><div class="wrap">
-<div class="honest"><b>誠實標示：</b>本站依 OpenBB（OpenBB-finance/OpenBB，約 77,116 星）公開文件／README 重現，<b>不是原版軟體</b>，未安裝、未執行原版。所有數字為<b>示範數據（mock）</b>，由固定種子在本頁產生，不可作為投資依據。原版價值在於把 100+ 數據供應商統一成一套 Python SDK／REST API／MCP 介面。</div>
-<h1><span>OpenBB</span> 金融數據平台</h1>
-<p class="lede">核心迴圈：選資產類別與代號 → 選供應商（provider）→ 查詢 → 圖表與表格 → 匯出 CSV／JSON，並同步顯示對應的原版 Python 呼叫寫法 <code>obb.*</code>。換任何參數都會即時重算。</p>
+:root{--bg:#0b1220;--card:#131e33;--card2:#0f1930;--tx:#e8eef8;--mut:#93a5c4;--acc:#38bdf8;--grn:#34d399;--red:#fb7185;--yel:#fbbf24;--bd:#24365a}
+*{box-sizing:border-box}body{margin:0;font-family:"Noto Sans TC",system-ui,sans-serif;background:var(--bg);color:var(--tx);line-height:1.65}
+header{padding:28px 20px 10px;max-width:1180px;margin:auto}h1{margin:0;font-size:30px}h2{font-size:21px;margin:0 0 10px}h3{font-size:16px;margin:14px 0 6px}
+.sub{color:var(--mut)}.wrap{max-width:1180px;margin:auto;padding:14px 20px 50px;display:grid;gap:16px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:18px}
+.badge{display:inline-block;padding:2px 10px;border-radius:99px;background:#1e3a5f;color:var(--acc);font-size:12px;margin-right:6px}
+.warn{background:#3a2b10;border:1px solid #8a6d1f;border-radius:10px;padding:10px 14px;color:#fde68a}
+button{background:#1d4ed8;color:#fff;border:0;border-radius:9px;padding:8px 14px;cursor:pointer;font-size:14px;margin:3px 2px}
+button:hover{background:#2563eb}button.ghost{background:#1e293b;border:1px solid var(--bd);color:var(--tx)}button.on{background:#0369a1;outline:2px solid var(--acc)}
+input,select,textarea{background:var(--card2);color:var(--tx);border:1px solid var(--bd);border-radius:8px;padding:8px;font-size:14px}
+label{font-size:13px;color:var(--mut);display:block;margin-top:8px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}th,td{padding:7px 8px;border-bottom:1px solid var(--bd);text-align:right}th:first-child,td:first-child{text-align:left}th{color:var(--mut)}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}.grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+@media(max-width:820px){.grid2,.grid3{grid-template-columns:1fr}}
+.kpi{background:var(--card2);border:1px solid var(--bd);border-radius:10px;padding:12px}.kpi b{font-size:21px;display:block}.kpi span{color:var(--mut);font-size:12.5px}
+.pos{color:var(--grn)}.neg{color:var(--red)}.mut{color:var(--mut);font-size:13px}canvas{width:100%;height:300px;background:var(--card2);border-radius:10px}
+.bar{height:14px;background:#1e293b;border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;background:var(--acc)}
+details{margin-top:8px}summary{cursor:pointer;color:var(--acc)}code{background:#0f1930;padding:1px 6px;border-radius:5px;color:#7dd3fc}
+.scroll{overflow-x:auto}.row{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+</style></head><body>
+<header>
+<span class="badge">學習展示 · 非原版軟體</span><span class="badge">紙上模擬 · 非投資建議</span>
+<h1>OpenBB 金融數據平台 — 補滿版展示站</h1>
+<p class="sub">OpenBB 是開源金融數據平台：用一套 Python 介面接多家資料源，查股價、財報、總經、加密貨幣，再自己做分析。本站照原版文件功能面重現核心迴圈：<b>股票查詢 → K 線與技術指標真計算 → 財報比率真計算 → 篩選器 → DCF 估值 → 雙股比較 → 匯出</b>。所有數字都由頁面 JS 即時算出，不是貼圖。</p>
+<div class="warn">誠實標示：本站內建的是<b>示範資料集</b>（12 家公司型態、5 年財報、250 日價格序列以種子亂數生成），不是即時行情、也不是原版 OpenBB。原版需自行安裝並接資料源 API Key。計算公式（比率、RSI、均線、DCF）皆為真公式，可改輸入驗算。</div>
+</header>
+<div class="wrap">
 
-<div class="bar">
-<div><label>資產類別</label><select id="asset"><option value="equity">股票 equity</option><option value="crypto">加密貨幣 crypto</option><option value="currency">外匯 currency</option><option value="economy">宏觀 economy</option></select></div>
-<div><label>代號 symbol</label><select id="symbol"></select></div>
-<div><label>供應商 provider（示範）</label><select id="provider"><option>cboe</option><option>nasdaq</option><option>sec</option><option>fred</option><option>oecd</option><option>yfinance</option><option>fmp</option></select></div>
-<div><label>期間（天）</label><select id="days"><option>30</option><option selected>90</option><option>180</option><option>365</option></select></div>
-<div><label>技術指標</label><select id="ind"><option value="none">無</option><option value="sma" selected>SMA 20</option><option value="ema">EMA 20</option><option value="rsi">RSI 14</option><option value="macd">MACD</option></select></div>
-<button id="run">▶ 查詢</button>
-<button class="alt" id="csv">匯出 CSV</button>
-<button class="ghost" id="json">匯出 JSON</button>
+<section class="card"><h2>① 股票查詢（對應原版 equity.price / equity.fundamental）</h2>
+<div class="row"><input id="q" placeholder="輸入代號或名稱，例：2330 / 台積 / AAPL" size="26">
+<button onclick="searchStock()">查詢</button>
+<button class="ghost" onclick="pick('2330')">2330 台積電型</button>
+<button class="ghost" onclick="pick('2317')">2317 鴻海型</button>
+<button class="ghost" onclick="pick('2454')">2454 聯發科型</button>
+<button class="ghost" onclick="pick('AAPL')">AAPL 蘋果型</button>
+<button class="ghost" onclick="pick('NVDA')">NVDA 輝達型</button>
+<button class="ghost" onclick="pick('0050')">0050 ETF型</button></div>
+<p class="mut" id="searchMsg">點任一檔，或輸入關鍵字查詢。查不到會明說，不會亂給一檔。</p>
+<div class="grid3" id="kpis"></div>
+<h3>價格圖（250 日，示範序列）</h3>
+<div class="row">
+<button id="btnLine" class="on" onclick="setChart('line')">折線圖</button>
+<button id="btnCandle" class="ghost" onclick="setChart('candle')">K 線圖</button>
+<button id="btnMA" class="ghost" onclick="toggleMA()">顯示 MA20/MA60</button>
+<button class="ghost" onclick="setRange(60)">近 60 日</button>
+<button class="ghost" onclick="setRange(120)">近 120 日</button>
+<button class="ghost" onclick="setRange(250)">全部 250 日</button>
+<button class="ghost" onclick="exportCSV()">匯出價格 CSV</button>
 </div>
+<canvas id="chart" width="1080" height="300"></canvas>
+<p class="mut" id="techOut"></p>
+</section>
 
-<div class="tabs" id="tabs">
-<button data-t="price" class="on">報價／歷史價格</button><button data-t="fund">財報基本面</button>
-<button data-t="macro">宏觀指標</button><button data-t="screen">選股篩選 screener</button>
-<button data-t="news">新聞 news</button><button data-t="cover">覆蓋清單</button>
+<section class="card"><h2>② 財報比率真計算（對應 equity.fundamental.ratios）</h2>
+<p class="mut">下表原始財報數字為示範資料；比率全部由公式即時計算。改下方任一輸入按「重算」，比率立刻跟著變——證明不是寫死的。</p>
+<div class="scroll"><table id="finTable"></table></div>
+<div class="grid3">
+<div><label>股價（元）</label><input id="inPrice" type="number" step="0.1"></div>
+<div><label>每股盈餘 EPS（元）</label><input id="inEPS" type="number" step="0.01"></div>
+<div><label>每股淨值 BVPS（元）</label><input id="inBVPS" type="number" step="0.01"></div>
+<div><label>每股股利 DPS（元）</label><input id="inDPS" type="number" step="0.01"></div>
+<div><label>淨利率 %</label><input id="inNM" type="number" step="0.1"></div>
+<div><label>資產週轉率（次）</label><input id="inAT" type="number" step="0.01"></div>
+<div><label>權益乘數（資產/權益）</label><input id="inEM" type="number" step="0.01"></div>
+<div><label>負債比 %</label><input id="inDR" type="number" step="0.1"></div>
+<div><label>營收成長率 %</label><input id="inGR" type="number" step="0.1"></div>
 </div>
-
-<section id="tab-price">
-<div class="grid" id="kpis"></div>
-<div class="card"><h3 id="chartTitle"></h3><canvas id="chart" width="1100" height="320"></canvas>
-<small>藍線＝收盤價（示範數據）；橘線＝所選技術指標（RSI／MACD 為副圖刻度示意，數值見下表）。</small></div>
-<div class="card scroll"><h3>歷史價格表（最近 15 筆）</h3><table id="ptable"></table></div>
+<div class="row" style="margin-top:10px"><button onclick="calcRatios()">重算比率</button>
+<button class="ghost" onclick="fillRatios()">還原為目前股票數字</button>
+<button class="ghost" onclick="dupont()">杜邦分解 ROE</button></div>
+<div class="grid3" id="ratioOut" style="margin-top:12px"></div>
+<p class="mut" id="dupontOut"></p>
 </section>
 
-<section id="tab-fund" hidden>
-<div class="card scroll"><h3>損益表 income／資產負債表 balance／現金流 cash／比率 ratios（示範數據，單位：十億美元）</h3><table id="ftable"></table>
-<small>對應原版：<code>obb.equity.fundamental.income / balance / cash / ratios</code>。</small></div>
-</section>
-
-<section id="tab-macro" hidden>
-<div class="grid" id="macroKpis"></div>
-<div class="card scroll"><h3>宏觀序列（示範數據）</h3><table id="mtable"></table>
-<small>對應原版：<code>obb.economy.cpi / gdp.nominal / fred_series</code>（FRED 需免費 API key，本站 mock）。</small></div>
-</section>
-
-<section id="tab-screen" hidden>
-<div class="bar"><div><label>最低 ROE %</label><input id="minRoe" type="number" value="10" style="width:110px"></div>
-<div><label>最高 P/E</label><input id="maxPe" type="number" value="40" style="width:110px"></div>
-<button id="screenBtn">篩選</button><span id="screenInfo"></span></div>
-<div class="card scroll"><table id="stable"></table><small>對應原版：<code>obb.equity.screener</code>。示範股票池 12 檔。</small></div>
-</section>
-
-<section id="tab-news" hidden>
-<div class="card"><h3>公司新聞（示範標題，非真實新聞）</h3><ul id="newsList"></ul>
-<small>對應原版：<code>obb.news.company</code>。</small></div>
-</section>
-
-<section id="tab-cover" hidden>
-<div class="card scroll"><h3>覆蓋清單（依原版公開文件／README 盤點編號）</h3><table id="ctable"></table>
-<p id="coverSummary"></p></div>
-</section>
-
-<div class="card"><h3>對應的原版 Python 寫法（照文件，未執行）</h3><pre id="code"></pre>
-<small>安裝（原版文件）：<code>pip install "openbb[routers]"</code>；REST API：<code>openbb-api</code>（127.0.0.1:6900）；MCP：<code>openbb-mcp</code>。本站不執行以上任何指令。</small></div>
+<section class="card"><h2>③ 股票篩選器 Screener（對應 equity.screener）</h2>
+<div class="grid3">
+<div><label>本益比 PE 上限</label><input id="scPE" type="number" value="25"></div>
+<div><label>ROE 下限 %</label><input id="scROE" type="number" value="12"></div>
+<div><label>殖利率下限 %</label><input id="scDY" type="number" value="2"></div>
+<div><label>負債比上限 %</label><input id="scDR" type="number" value="60"></div>
+<div><label>營收成長下限 %</label><input id="scGR" type="number" value="0"></div>
+<div><label>排序方式</label><select id="scSort"><option value="roe">ROE 高→低</option><option value="pe">PE 低→高</option><option value="dy">殖利率 高→低</option><option value="gr">成長 高→低</option><option value="score">綜合分數 高→低</option></select></div>
 </div>
+<div class="row" style="margin-top:10px"><button onclick="runScreener()">執行篩選</button>
+<button class="ghost" onclick="presetScreen('value')">價值型預設</button>
+<button class="ghost" onclick="presetScreen('growth')">成長型預設</button>
+<button class="ghost" onclick="presetScreen('dividend')">高股息預設</button>
+<button class="ghost" onclick="presetScreen('all')">全部顯示</button></div>
+<p class="mut" id="screenMsg"></p>
+<div class="scroll"><table id="screenTable"></table></div>
+<p class="mut">綜合分數 = ROE 正規化×40 + (1/PE)正規化×25 + 殖利率正規化×20 + 成長正規化×15，在 12 檔內相對計算。</p>
+</section>
 
+<section class="card"><h2>④ DCF 現金流折現估值（紙上模擬）</h2>
+<div class="grid3">
+<div><label>目前每股自由現金流 FCF（元）</label><input id="dcfFCF" type="number" value="18" step="0.1"></div>
+<div><label>前 5 年成長率 %</label><input id="dcfG" type="number" value="10" step="0.5"></div>
+<div><label>折現率 %</label><input id="dcfR" type="number" value="9" step="0.5"></div>
+<div><label>永續成長率 %</label><input id="dcfTG" type="number" value="2.5" step="0.1"></div>
+<div><label>目前股價（元）</label><input id="dcfP" type="number" value="600" step="1"></div>
+<div><label>安全邊際 %</label><input id="dcfMOS" type="number" value="25" step="1"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="calcDCF()">計算內在價值</button>
+<button class="ghost" onclick="dcfFromStock()">帶入目前股票</button>
+<button class="ghost" onclick="dcfSensitivity()">敏感度表（成長×折現）</button></div>
+<div id="dcfOut" style="margin-top:10px"></div>
+<div class="scroll"><table id="dcfSens"></table></div>
+<p class="mut">DCF 對假設極敏感：成長率差 2%，估值可差三成。原版 OpenBB 提供資料與模型介面，假設仍要自己負責——本站同理，僅供學習。</p>
+</section>
+
+<section class="card"><h2>⑤ 雙股比較（正規化走勢 + 比率對照）</h2>
+<div class="row"><select id="cmpA"></select><select id="cmpB"></select>
+<button onclick="compare()">比較</button>
+<button class="ghost" onclick="swapCompare()">交換 A/B</button></div>
+<canvas id="cmpChart" width="1080" height="300" style="margin-top:10px"></canvas>
+<div class="scroll"><table id="cmpTable"></table></div>
+<p class="mut" id="cmpMsg"></p>
+</section>
+
+<section class="card"><h2>⑥ 原版怎麼用（文字說明，未在本頁執行）</h2>
+<p>原版 OpenBB Platform 是 Python 套件，典型用法：<code>pip install openbb</code> → <code>from openbb import obb</code> → <code>obb.equity.price.historical("AAPL")</code> 查歷史價、<code>obb.equity.fundamental.ratios("AAPL")</code> 查比率、<code>obb.economy.fred_series(...)</code> 查總經。資料來自各 provider（yfinance、FMP、FRED 等），多數需自備 API Key。本站不連外、不抓真行情，只重現查詢與計算迴圈。</p>
+<details><summary>名詞白話表（點開）</summary><div class="scroll"><table id="glossary"></table></div></details>
+</section>
+
+<section class="card"><h2>⑦ 覆蓋清單（對照原版功能面）</h2>
+<div class="scroll"><table id="coverage"></table></div>
+<p class="mut">狀態定義：✅本頁真運算（改輸入結果就變）／🟡子集（只做核心）／⛔blocked（需 API Key 或外部資料，本頁不假裝）。</p>
+</section>
+</div>
 <script>
-const $=id=>document.getElementById(id);
-const SYMBOLS={equity:["AAPL","MSFT","NVDA","TSLA","2330.TW"],crypto:["BTC-USD","ETH-USD","SOL-USD"],currency:["EURUSD","USDJPY","USDTWD"],economy:["CPI","GDP","FEDFUNDS","UNRATE"]};
-const BASE={AAPL:230,MSFT:430,NVDA:140,TSLA:250,"2330.TW":1050,"BTC-USD":97000,"ETH-USD":3400,"SOL-USD":210,EURUSD:1.08,USDJPY:155,USDTWD:32.5,CPI:315,GDP:29000,FEDFUNDS:4.5,UNRATE:4.1};
-function seedRand(s){let h=2166136261;for(const c of s)h=(h^c.charCodeAt(0))*16777619>>>0;return()=>{h=(h*1664525+1013904223)>>>0;return h/4294967296}}
-let rows=[];
-function gen(){
- const sym=$("symbol").value,days=+$("days").value,rnd=seedRand(sym+$("provider").value);
- let p=BASE[sym]||100;rows=[];const today=new Date("2026-12-31");
- for(let i=days-1;i>=0;i--){const d=new Date(today-i*864e5);const drift=(rnd()-.47)*.03;p*=1+drift;
-  rows.push({date:d.toISOString().slice(0,10),open:+(p*(1+(rnd()-.5)*.01)).toFixed(2),high:+(p*1.012).toFixed(2),low:+(p*.988).toFixed(2),close:+p.toFixed(2),volume:Math.round(1e6+rnd()*9e6)});}
- render();
-}
-function sma(a,n){return a.map((_,i)=>i<n-1?null:a.slice(i-n+1,i+1).reduce((x,y)=>x+y,0)/n)}
-function ema(a,n){const k=2/(n+1);let e=a[0];return a.map(v=>e=v*k+e*(1-k))}
-function rsi(a,n=14){return a.map((_,i)=>{if(i<n)return null;let g=0,l=0;for(let j=i-n+1;j<=i;j++){const d=a[j]-a[j-1];d>0?g+=d:l-=d}return l===0?100:100-100/(1+g/l)})}
-function indicator(closes){const t=$("ind").value;
- if(t==="sma")return sma(closes,20);if(t==="ema")return ema(closes,20);
- if(t==="rsi")return rsi(closes);if(t==="macd"){const f=ema(closes,12),s=ema(closes,26);return closes.map((_,i)=>f[i]-s[i])}return closes.map(()=>null)}
-function render(){
- const sym=$("symbol").value,closes=rows.map(r=>r.close),ind=indicator(closes);
- const last=rows.at(-1),prev=rows.at(-2),chg=(last.close/prev.close-1)*100;
- const hi=Math.max(...closes),lo=Math.min(...closes);
- $("kpis").innerHTML=[["最新價（mock）",last.close],["日漲跌",(chg>=0?"+":"")+chg.toFixed(2)+"%"],["期間最高",hi.toFixed(2)],["期間最低",lo.toFixed(2)],["成交量",last.volume.toLocaleString()]]
-  .map(([k,v])=>`<div class="kpi"><small>${k}</small><b style="color:${k==="日漲跌"?(chg>=0?"var(--up)":"var(--down)"):"inherit"}">${v}</b></div>`).join("");
- $("chartTitle").textContent=`${sym} 歷史價格（${$("asset").value}，provider=${$("provider").value}，示範數據）`;
- draw(closes,ind);
- $("ptable").innerHTML="<tr><th>日期</th><th>開</th><th>高</th><th>低</th><th>收</th><th>量</th><th>指標</th></tr>"+
-  rows.slice(-15).map((r,i)=>{const idx=rows.length-15+i;return `<tr><td>${r.date}</td><td>${r.open}</td><td>${r.high}</td><td>${r.low}</td><td><b>${r.close}</b></td><td>${r.volume.toLocaleString()}</td><td>${ind[idx]==null?"—":ind[idx].toFixed(2)}</td></tr>`}).join("");
- fund(sym);macro();news(sym);code(sym);
-}
-function draw(closes,ind){const c=$("chart"),x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);
- const line=(data,color,scale)=>{const vals=data.filter(v=>v!=null);if(!vals.length)return;
-  const mn=scale?scale[0]:Math.min(...vals),mx=scale?scale[1]:Math.max(...vals);
-  x.strokeStyle=color;x.lineWidth=2.5;x.beginPath();let started=false;
-  data.forEach((v,i)=>{if(v==null)return;const px=30+i*(c.width-60)/(data.length-1),py=20+(mx-v)/(mx-mn||1)*(c.height-50);
-   started?x.lineTo(px,py):x.moveTo(px,py);started=true});x.stroke()};
- x.strokeStyle="#8883";for(let i=0;i<5;i++){const y=20+i*(c.height-50)/4;x.beginPath();x.moveTo(30,y);x.lineTo(c.width-30,y);x.stroke()}
- line(closes,"#1457d9");
- const t=$("ind").value;
- if(t==="rsi")line(ind,"#e67e22",[0,100]);else if(t==="macd")line(ind,"#e67e22");else line(ind,"#e67e22");
-}
-function fund(sym){const rnd=seedRand(sym+"fund");const q=["2025Q4","2026Q1","2026Q2","2026Q3"];
- const row=(name,base,fmt=v=>v.toFixed(1))=>`<tr><td>${name}</td>${q.map(()=>`<td>${fmt(base*(0.9+rnd()*0.25))}</td>`).join("")}</tr>`;
- $("ftable").innerHTML=`<tr><th>項目</th>${q.map(x=>`<th>${x}</th>`).join("")}</tr>`+
-  row("營收 revenue",90)+row("淨利 net income",24)+row("EPS",1.6,v=>v.toFixed(2))+
-  row("總資產 total assets",350)+row("總負債 total liabilities",260)+row("股東權益 equity",90)+
-  row("營業現金流 operating CF",28)+row("自由現金流 FCF",22)+
-  row("P/E",30,v=>v.toFixed(1))+row("ROE %",45,v=>v.toFixed(1))+row("負債權益比 D/E",1.8,v=>v.toFixed(2));}
-function macro(){const items=[["CPI 消費者物價指數",315.4,"+2.7% YoY"],["GDP 名目（十億美元）",29_800,"+2.4%"],["聯邦基金利率 %",4.5,"—"],["失業率 %",4.1,"—"],["10 年期公債殖利率 %",4.25,"—"]];
- $("macroKpis").innerHTML=items.map(([k,v,d])=>`<div class="kpi"><small>${k}（mock）</small><b>${v.toLocaleString()}</b><small>${d}</small></div>`).join("");
- $("mtable").innerHTML="<tr><th>月份</th><th>CPI</th><th>失業率%</th><th>政策利率%</th></tr>"+
-  Array.from({length:12},(_,i)=>`<tr><td>2026-${String(i+1).padStart(2,"0")}</td><td>${(308+i*0.65).toFixed(1)}</td><td>${(4.3-i*0.02).toFixed(2)}</td><td>${(5.0-i*0.045).toFixed(2)}</td></tr>`).join("");}
-const POOL=[["AAPL",32,145],["MSFT",36,38],["NVDA",55,115],["TSLA",62,12],["AMZN",38,22],["META",27,34],["GOOGL",24,30],["AMD",48,4],["NFLX",44,32],["AVGO",52,28],["COST",55,31],["JPM",13,17]];
-function screen(){const mr=+$("minRoe").value,mp=+$("maxPe").value;
- const kept=POOL.filter(([,pe,roe])=>roe>=mr&&pe<=mp);
- $("screenInfo").textContent=`股票池 ${POOL.length} 檔 → 符合 ${kept.length} 檔（mock）`;
- $("stable").innerHTML="<tr><th>代號</th><th>P/E</th><th>ROE %</th></tr>"+kept.map(([s,pe,roe])=>`<tr><td>${s}</td><td>${pe}</td><td>${roe}</td></tr>`).join("");}
-function news(sym){$("newsList").innerHTML=[`${sym} 公布季度財報，市場關注毛利率走勢（示範標題）`,`分析師調整 ${sym} 目標價，引用供應鏈調查（示範標題）`,`${sym} 新產品發表會排程公布（示範標題）`].map(t=>`<li>${t}</li>`).join("")}
-function code(sym){const a=$("asset").value,p=$("provider").value,d=$("days").value;
- const call=a==="economy"?`obb.economy.${sym==="CPI"?"cpi":sym==="GDP"?"gdp.nominal":"fred_series"}(provider="${p}")`
-  :`obb.${a}.price.historical("${sym}", provider="${p}")`;
- $("code").textContent=`from openbb import obb\n\n# ${a} 歷史價格（最近 ${d} 天，示範對照）\ndf = ${call}.to_dataframe()\nprint(df.tail())\n\n# 財報與比率\nincome = obb.equity.fundamental.income("${a==="equity"?sym:"AAPL"}", provider="sec", limit=4).to_dataframe()\nratios = obb.equity.fundamental.ratios("${a==="equity"?sym:"AAPL"}", limit=4).to_dataframe()\n\n# 技術指標\nsma = obb.technical.sma(data=df, length=20)\nrsi = obb.technical.rsi(data=df, length=14)`;}
-function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-$("csv").onclick=()=>download(`${$("symbol").value}-mock.csv`,"date,open,high,low,close,volume\n"+rows.map(r=>Object.values(r).join(",")).join("\n"),"text/csv");
-$("json").onclick=()=>download(`${$("symbol").value}-mock.json`,JSON.stringify({symbol:$("symbol").value,provider:$("provider").value,mock:true,rows},null,2),"application/json");
-function fillSymbols(){$("symbol").innerHTML=SYMBOLS[$("asset").value].map(s=>`<option>${s}</option>`).join("");gen()}
-$("asset").onchange=fillSymbols;
-["symbol","provider","days","ind"].forEach(id=>$(id).onchange=gen);
-$("run").onclick=gen;$("screenBtn").onclick=screen;
-$("tabs").onclick=e=>{const b=e.target.closest("button");if(!b)return;
- document.querySelectorAll("#tabs button").forEach(x=>x.classList.toggle("on",x===b));
- ["price","fund","macro","screen","news","cover"].forEach(t=>$("tab-"+t).hidden=t!==b.dataset.t);};
+const STOCKS=[
+{s:"2330",n:"台積電型（晶圓代工）",price:1025,eps:45.2,bvps:185,dps:16,nm:41.5,at:0.72,em:1.42,dr:29.6,gr:28.4,seed:11,vol:0.016,drift:0.0011,rev:[1750,2260,2160,2890,3680],ni:[597,1017,838,1186,1524]},
+{s:"2317",n:"鴻海型（電子代工）",price:178,eps:11.8,bvps:105,dps:5.4,nm:2.9,at:1.55,em:2.35,dr:57.4,gr:11.2,seed:22,vol:0.018,drift:0.0006,rev:[5120,6620,6180,6830,7610],ni:[139,142,142,152,164]},
+{s:"2454",n:"聯發科型（IC設計）",price:1310,eps:66.5,bvps:305,dps:54,nm:20.8,at:0.85,em:1.55,dr:35.5,gr:18.9,seed:33,vol:0.021,drift:0.0009,rev:[322,493,549,455,541],ni:[41,118,118,77,113]},
+{s:"AAPL",n:"蘋果型（消費電子）",price:232,eps:6.42,bvps:4.4,dps:0.98,nm:25.3,at:1.12,em:6.8,dr:85.3,gr:4.8,seed:44,vol:0.015,drift:0.0007,rev:[274,366,394,383,391],ni:[57,95,100,97,94]},
+{s:"NVDA",n:"輝達型（AI晶片）",price:138,eps:2.95,bvps:3.6,dps:0.04,nm:55.8,at:1.35,em:1.55,dr:35.5,gr:114,seed:55,vol:0.03,drift:0.0018,rev:[17,27,27,80,130],ni:[4.3,9.8,4.4,30,73]},
+{s:"0050",n:"台灣50 ETF型",price:192,eps:8.9,bvps:150,dps:4.6,nm:30,at:0.5,em:1.1,dr:9.1,gr:15,seed:66,vol:0.011,drift:0.0006,rev:[100,115,108,124,142],ni:[30,35,32,38,44]},
+{s:"2882",n:"國泰金型（金控）",price:62,eps:5.1,bvps:48,dps:2,nm:18.5,at:0.08,em:12.5,dr:92,gr:22,seed:77,vol:0.014,drift:0.0005,rev:[290,310,265,330,375],ni:[54,57,49,61,69]},
+{s:"2603",n:"長榮型（航運）",price:205,eps:32.4,bvps:168,dps:18,nm:38.2,at:0.62,em:1.75,dr:42.9,gr:58,seed:88,vol:0.028,drift:0.0004,rev:[272,489,627,335,470],ni:[24,239,334,83,180]},
+{s:"MSFT",n:"微軟型（軟體雲端）",price:428,eps:11.9,bvps:42,dps:3.1,nm:36.1,at:0.62,em:1.9,dr:47.4,gr:15.6,seed:99,vol:0.014,drift:0.0008,rev:[143,168,198,212,245],ni:[44,61,72,72,88]},
+{s:"TSLA",n:"特斯拉型（電動車）",price:342,eps:3.1,bvps:21,dps:0,nm:7.2,at:0.95,em:1.75,dr:42.9,gr:0.9,seed:111,vol:0.034,drift:0.0003,rev:[32,54,81,97,98],ni:[0.7,5.5,12.6,15,7.1]},
+{s:"1216",n:"統一型（食品零售）",price:82,eps:3.6,bvps:32,dps:2.7,nm:4.1,at:0.95,em:1.85,dr:45.9,gr:6.4,seed:122,vol:0.01,drift:0.0003,rev:[447,502,540,580,617],ni:[16,14,15,21,25]},
+{s:"3008",n:"大立光型（光學鏡頭）",price:2680,eps:165,bvps:880,dps:91,nm:30.5,at:0.55,em:1.35,dr:25.9,gr:9.8,seed:133,vol:0.019,drift:0.0002,rev:[55.9,47.9,49.6,43.9,48.2],ni:[24.5,22.2,24.7,18.3,22]}];
+let cur=STOCKS[0],chartType="line",showMA=false,range=250;const seriesCache={};
+function rng(seed){let x=seed*9301+49297;return()=>{x=(x*9301+49297)%233280;return x/233280}}
+function series(st){if(seriesCache[st.s])return seriesCache[st.s];const r=rng(st.seed);let p=st.price*Math.exp(-st.drift*250);const out=[];
+for(let i=0;i<250;i++){const shock=(r()+r()+r()-1.5)/1.5*st.vol;const o=p;p=Math.max(1,p*(1+st.drift+shock));const h=Math.max(o,p)*(1+r()*st.vol*0.6),l=Math.min(o,p)*(1-r()*st.vol*0.6);out.push({o,h,l,c:p,v:Math.round(5000+r()*45000)})}
+const k=st.price/out[249].c;out.forEach(d=>{d.o*=k;d.h*=k;d.l*=k;d.c*=k});seriesCache[st.s]=out;return out}
+function ma(arr,n,i){if(i<n-1)return null;let s=0;for(let j=i-n+1;j<=i;j++)s+=arr[j].c;return s/n}
+function rsi(arr,n){n=n||14;let g=0,l=0;for(let i=arr.length-n;i<arr.length;i++){const d=arr[i].c-arr[i-1].c;if(d>0)g+=d;else l-=d}if(l===0)return 100;return 100-100/(1+g/l)}
+function fmt(x,d){return x==null||!isFinite(x)?"—":Number(x).toFixed(d==null?2:d)}
+function ratios(st){return{pe:st.price/st.eps,pb:st.price/st.bvps,dy:st.dps/st.price*100,roe:st.nm/100*st.at*st.em*100,roa:st.nm/100*st.at*100,payout:st.eps?st.dps/st.eps*100:0}}
+function pick(sym){const st=STOCKS.find(x=>x.s===sym);if(st){cur=st;render()} }
+function searchStock(){const q=document.getElementById("q").value.trim().toLowerCase();if(!q){document.getElementById("searchMsg").textContent="請先輸入代號或名稱。";return}
+const st=STOCKS.find(x=>x.s.toLowerCase()===q)||STOCKS.find(x=>x.n.toLowerCase().includes(q)||x.s.toLowerCase().includes(q));
+if(!st){document.getElementById("searchMsg").innerHTML="查無「"+q+"」。本站示範資料集只有 12 檔："+STOCKS.map(x=>x.s).join("、")+"。原版 OpenBB 接資料源後可查全球標的。";return}
+cur=st;document.getElementById("searchMsg").textContent="已找到 "+st.s+" "+st.n+"（示範資料）。";render()}
+function setChart(t){chartType=t;document.getElementById("btnLine").className=t==="line"?"on":"ghost";document.getElementById("btnCandle").className=t==="candle"?"on":"ghost";draw()}
+function toggleMA(){showMA=!showMA;document.getElementById("btnMA").className=showMA?"on":"ghost";draw()}
+function setRange(n){range=n;draw()}
+function draw(){const cv=document.getElementById("chart"),ctx=cv.getContext("2d");const all=series(cur),data=all.slice(250-range);
+ctx.clearRect(0,0,cv.width,cv.height);let mx=-1e9,mn=1e9;data.forEach(d=>{mx=Math.max(mx,d.h);mn=Math.min(mn,d.l)});const pad=(mx-mn)*0.08;mx+=pad;mn-=pad;
+const X=i=>40+i/(data.length-1)*(cv.width-70),Y=v=>20+(mx-v)/(mx-mn)*(cv.height-60);
+ctx.strokeStyle="#24365a";ctx.fillStyle="#93a5c4";ctx.font="12px sans-serif";
+for(let g=0;g<=4;g++){const v=mn+(mx-mn)*g/4,y=Y(v);ctx.beginPath();ctx.moveTo(40,y);ctx.lineTo(cv.width-30,y);ctx.stroke();ctx.fillText(fmt(v,0),2,y+4)}
+if(chartType==="line"){ctx.strokeStyle="#38bdf8";ctx.lineWidth=2;ctx.beginPath();data.forEach((d,i)=>i?ctx.lineTo(X(i),Y(d.c)):ctx.moveTo(X(i),Y(d.c)));ctx.stroke()}
+else{const w=Math.max(2,(cv.width-70)/data.length*0.65);data.forEach((d,i)=>{const up=d.c>=d.o;ctx.strokeStyle=ctx.fillStyle=up?"#34d399":"#fb7185";ctx.beginPath();ctx.moveTo(X(i),Y(d.h));ctx.lineTo(X(i),Y(d.l));ctx.stroke();const y1=Y(Math.max(d.o,d.c)),y2=Y(Math.min(d.o,d.c));ctx.fillRect(X(i)-w/2,y1,w,Math.max(1,y2-y1))})}
+if(showMA){[20,60].forEach((n,idx)=>{ctx.strokeStyle=idx?"#fbbf24":"#c084fc";ctx.lineWidth=1.6;ctx.beginPath();let started=false;
+data.forEach((d,i)=>{const v=ma(all,n,250-range+i);if(v==null)return;started?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v));started=true});ctx.stroke();
+ctx.fillStyle=idx?"#fbbf24":"#c084fc";ctx.fillText("MA"+n,cv.width-110,24+idx*16)})}
+const a=all[249],prev=all[248],chg=(a.c/prev.c-1)*100,ret250=(a.c/all[0].c-1)*100;
+let hi=-1e9,lo=1e9;all.forEach(d=>{hi=Math.max(hi,d.h);lo=Math.min(lo,d.l)});
+const rets=[];for(let i=1;i<250;i++)rets.push(Math.log(all[i].c/all[i-1].c));
+const mean=rets.reduce((s,x)=>s+x,0)/rets.length,sd=Math.sqrt(rets.reduce((s,x)=>s+(x-mean)*(x-mean),0)/rets.length);
+const annVol=sd*Math.sqrt(252)*100,sharpe=sd?mean/sd*Math.sqrt(252):0;
+let peak=all[0].c,mdd=0;all.forEach(d=>{peak=Math.max(peak,d.c);mdd=Math.min(mdd,d.c/peak-1)});
+document.getElementById("techOut").innerHTML="技術指標（由 250 日序列真計算）：收盤 "+fmt(a.c)+"，單日 <span class='"+(chg>=0?"pos":"neg")+"'>"+fmt(chg)+"%</span>；250 日報酬 "+fmt(ret250,1)+"%；區間高 "+fmt(hi)+"／低 "+fmt(lo)+"；MA20 "+fmt(ma(all,20,249))+"、MA60 "+fmt(ma(all,60,249))+"、MA120 "+fmt(ma(all,120,249))+"；RSI(14) "+fmt(rsi(all),1)+"（&gt;70 過熱、&lt;30 超賣，僅供學習）；年化波動 "+fmt(annVol,1)+"%；夏普比率(示範) "+fmt(sharpe)+"；最大回撤 "+fmt(mdd*100,1)+"%。";}
+function render(){const r=ratios(cur),all=series(cur),chg=(all[249].c/all[248].c-1)*100;
+document.getElementById("kpis").innerHTML=
+[["目前股價（示範）",fmt(cur.price)+" 元","單日 "+fmt(chg)+"%"],["本益比 PE",fmt(r.pe,1)+" 倍","股價 ÷ EPS "+fmt(cur.eps)],
+["股價淨值比 PB",fmt(r.pb)+" 倍","股價 ÷ 每股淨值 "+fmt(cur.bvps)],["ROE 股東權益報酬",fmt(r.roe,1)+"%","淨利率×週轉×槓桿"],
+["殖利率",fmt(r.dy)+"%","每股股利 "+fmt(cur.dps)+" ÷ 股價"],["營收成長",fmt(cur.gr,1)+"%","負債比 "+fmt(cur.dr,1)+"%"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+let h="<tr><th>年度（示範）</th><th>營收(億)</th><th>淨利(億)</th><th>淨利率%</th><th>營收成長%</th><th>淨利成長%</th></tr>";
+cur.rev.forEach((rv,i)=>{h+="<tr><td>第 "+(i+1)+" 年</td><td>"+rv+"</td><td>"+cur.ni[i]+"</td><td>"+fmt(cur.ni[i]/rv*100,1)+"</td><td>"+(i?fmt((rv/cur.rev[i-1]-1)*100,1):"—")+"</td><td>"+(i?fmt((cur.ni[i]/cur.ni[i-1]-1)*100,1):"—")+"</td></tr>"});
+const cagr=Math.pow(cur.rev[4]/cur.rev[0],1/4)-1;
+h+="<tr><td><b>4 年營收 CAGR</b></td><td colspan='5'><b>"+fmt(cagr*100,1)+"%</b>（由上表真計算）</td></tr>";
+document.getElementById("finTable").innerHTML=h;fillRatios();draw()}
+function fillRatios(){const m={inPrice:cur.price,inEPS:cur.eps,inBVPS:cur.bvps,inDPS:cur.dps,inNM:cur.nm,inAT:cur.at,inEM:cur.em,inDR:cur.dr,inGR:cur.gr};
+for(const k in m)document.getElementById(k).value=m[k];calcRatios()}
+function calcRatios(){const v=id=>parseFloat(document.getElementById(id).value)||0;
+const price=v("inPrice"),eps=v("inEPS"),bvps=v("inBVPS"),dps=v("inDPS"),nm=v("inNM"),at=v("inAT"),em=v("inEM"),dr=v("inDR"),gr=v("inGR");
+const pe=eps?price/eps:NaN,pb=bvps?price/bvps:NaN,dy=price?dps/price*100:NaN,roe=nm/100*at*em*100,roa=nm/100*at*100;
+const peg=gr>0?pe/gr:NaN,payout=eps?dps/eps*100:NaN;
+const judge=(x,good,ok)=>x<=good?"偏便宜/健康":x<=ok?"中性":"偏貴/留意";
+document.getElementById("ratioOut").innerHTML=
+[["本益比 PE",fmt(pe,1)+" 倍","股價÷EPS；"+judge(pe,15,25)],["股價淨值比 PB",fmt(pb)+" 倍","股價÷每股淨值"],
+["殖利率",fmt(dy)+"%","股利÷股價；配息率 "+fmt(payout,0)+"%"],["ROE",fmt(roe,1)+"%","股東每投入 100 元賺多少"],
+["ROA",fmt(roa,1)+"%","資產運用效率"],["PEG",fmt(peg),"PE÷成長率；<1 常被視為成長未被高估"],
+["負債比",fmt(dr,1)+"%",dr<50?"財務較穩健":dr<70?"中性（金融業例外）":"槓桿偏高"],
+["營收成長",fmt(gr,1)+"%",gr>20?"高成長":gr>5?"穩健成長":"低成長/衰退"],
+["隱含權益比",fmt(100-dr,1)+"%","100 − 負債比"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("")}
+function dupont(){const v=id=>parseFloat(document.getElementById(id).value)||0;const nm=v("inNM"),at=v("inAT"),em=v("inEM");
+document.getElementById("dupontOut").innerHTML="<b>杜邦分解：</b>ROE = 淨利率 "+fmt(nm,1)+"% × 資產週轉 "+fmt(at)+" 次 × 權益乘數 "+fmt(em)+" = <b>"+fmt(nm/100*at*em*100,1)+"%</b>。白話：賺錢能力（淨利率）× 資產用得勤不勤（週轉）× 借錢放大多少（槓桿）。高 ROE 若只靠槓桿，風險也高——金控 ROE 要這樣看。"}
+function norm(vals,x){const mn=Math.min.apply(null,vals),mx=Math.max.apply(null,vals);return mx===mn?0.5:(x-mn)/(mx-mn)}
+function runScreener(){const v=id=>parseFloat(document.getElementById(id).value);
+const rows=STOCKS.map(st=>{const r=ratios(st);return{st,r}});
+const roes=rows.map(x=>x.r.roe),invPE=rows.map(x=>1/x.r.pe),dys=rows.map(x=>x.r.dy),grs=rows.map(x=>x.st.gr);
+rows.forEach(x=>x.score=norm(roes,x.r.roe)*40+norm(invPE,1/x.r.pe)*25+norm(dys,x.r.dy)*20+norm(grs,x.st.gr)*15);
+let out=rows.filter(x=>x.r.pe<=v("scPE")&&x.r.roe>=v("scROE")&&x.r.dy>=v("scDY")&&x.st.dr<=v("scDR")&&x.st.gr>=v("scGR"));
+const sort=document.getElementById("scSort").value;
+out.sort((a,b)=>sort==="pe"?a.r.pe-b.r.pe:sort==="dy"?b.r.dy-a.r.dy:sort==="gr"?b.st.gr-a.st.gr:sort==="score"?b.score-a.score:b.r.roe-a.r.roe);
+document.getElementById("screenMsg").textContent="12 檔中符合條件 "+out.length+" 檔。"+(out.length?"":"條件太嚴，試著放寬 PE 上限或降低 ROE 下限。");
+let h="<tr><th>代號</th><th>名稱</th><th>股價</th><th>PE</th><th>PB</th><th>ROE%</th><th>殖利率%</th><th>負債比%</th><th>成長%</th><th>綜合分</th><th></th></tr>";
+out.forEach(x=>{h+="<tr><td>"+x.st.s+"</td><td>"+x.st.n+"</td><td>"+x.st.price+"</td><td>"+fmt(x.r.pe,1)+"</td><td>"+fmt(x.r.pb)+"</td><td>"+fmt(x.r.roe,1)+"</td><td>"+fmt(x.r.dy)+"</td><td>"+x.st.dr+"</td><td>"+x.st.gr+"</td><td><b>"+fmt(x.score,0)+"</b></td><td><button class='ghost' onclick=\"pick('"+x.st.s+"');window.scrollTo(0,0)\">看它</button></td></tr>"});
+document.getElementById("screenTable").innerHTML=h}
+function presetScreen(k){const set=(pe,roe,dy,dr,gr)=>{scPE.value=pe;scROE.value=roe;scDY.value=dy;scDR.value=dr;scGR.value=gr;runScreener()};
+if(k==="value")set(15,10,2,60,0);else if(k==="growth")set(60,15,0,70,20);else if(k==="dividend")set(20,8,3.5,65,0);else set(999,0,0,100,-999)}
+function dcfValue(fcf,g,r,tg){let pv=0,cf=fcf;for(let t=1;t<=5;t++){cf=fcf*Math.pow(1+g,t);pv+=cf/Math.pow(1+r,t)}
+const tv=cf*(1+tg)/(r-tg);return{pv,tvPV:tv/Math.pow(1+r,5),total:pv+tv/Math.pow(1+r,5)}}
+function calcDCF(){const v=id=>parseFloat(document.getElementById(id).value)||0;
+const fcf=v("dcfFCF"),g=v("dcfG")/100,r=v("dcfR")/100,tg=v("dcfTG")/100,p=v("dcfP"),mos=v("dcfMOS")/100;
+if(r<=tg){document.getElementById("dcfOut").innerHTML="<span class='neg'>折現率必須大於永續成長率，否則公式發散——這是真限制，不是程式壞掉。</span>";return}
+const d=dcfValue(fcf,g,r,tg),buy=d.total*(1-mos),upside=(d.total/p-1)*100;
+document.getElementById("dcfOut").innerHTML="<div class='grid3'>"+
+[["前 5 年現金流現值",fmt(d.pv,1)+" 元","逐年折現加總"],["終值現值",fmt(d.tvPV,1)+" 元","第 5 年後永續成長折回"],
+["內在價值估計",fmt(d.total,1)+" 元","兩者相加"],["目前股價",fmt(p,1)+" 元","你輸入的價格"],
+["潛在空間",fmt(upside,1)+"%",upside>0?"估計低於內在價值":"估計高於內在價值"],
+["安全邊際買價",fmt(buy,1)+" 元","內在價值 × (1−"+fmt(mos*100,0)+"%)"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("")+"</div>"}
+function dcfFromStock(){dcfFCF.value=fmt(cur.eps*0.85,1);dcfG.value=Math.min(25,Math.max(0,cur.gr*0.5));dcfP.value=cur.price;calcDCF()}
+function dcfSensitivity(){const v=id=>parseFloat(document.getElementById(id).value)||0;const fcf=v("dcfFCF"),tg=v("dcfTG")/100,p=v("dcfP");
+let h="<tr><th>成長＼折現</th>";const rs=[0.07,0.08,0.09,0.10,0.11];rs.forEach(r=>h+="<th>"+r*100+"%</th>");h+="</tr>";
+[0,0.05,0.10,0.15,0.20].forEach(g=>{h+="<tr><td>成長 "+g*100+"%</td>";rs.forEach(r=>{const val=dcfValue(fcf,g,r,tg).total;h+="<td class='"+(val>p?"pos":"neg")+"'>"+fmt(val,0)+"</td>"});h+="</tr>"});
+document.getElementById("dcfSens").innerHTML=h+"<tr><td colspan='6' class='mut'>綠色=估值高於目前股價 "+p+"。同一家公司，假設不同估值差數倍——DCF 是思考工具，不是答案機。</td></tr>"}
+function compare(){const A=STOCKS.find(x=>x.s===cmpA.value),B=STOCKS.find(x=>x.s===cmpB.value);if(!A||!B)return;
+const sa=series(A),sb=series(B),na=sa.map(d=>d.c/sa[0].c*100),nb=sb.map(d=>d.c/sb[0].c*100);
+const cv=document.getElementById("cmpChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+let mx=Math.max.apply(null,na.concat(nb)),mn=Math.min.apply(null,na.concat(nb));const pad=(mx-mn)*0.08;mx+=pad;mn-=pad;
+const X=i=>40+i/249*(cv.width-70),Y=v=>20+(mx-v)/(mx-mn)*(cv.height-60);
+ctx.strokeStyle="#475569";ctx.beginPath();ctx.moveTo(40,Y(100));ctx.lineTo(cv.width-30,Y(100));ctx.stroke();
+[[na,"#38bdf8",A.s],[nb,"#fbbf24",B.s]].forEach(cfg=>{ctx.strokeStyle=cfg[1];ctx.lineWidth=2;ctx.beginPath();cfg[0].forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();ctx.fillStyle=cfg[1];ctx.font="14px sans-serif";ctx.fillText(cfg[2]+" 起點=100",50,cfg[2]===A.s?26:46)});
+const ra=ratios(A),rb=ratios(B);
+const rows=[["股價",A.price,B.price],["PE 本益比",fmt(ra.pe,1),fmt(rb.pe,1)],["PB 淨值比",fmt(ra.pb),fmt(rb.pb)],["ROE %",fmt(ra.roe,1),fmt(rb.roe,1)],["殖利率 %",fmt(ra.dy),fmt(rb.dy)],["負債比 %",A.dr,B.dr],["營收成長 %",A.gr,B.gr],["250日報酬 %",fmt(na[249]-100,1),fmt(nb[249]-100,1)],["RSI(14)",fmt(rsi(sa),1),fmt(rsi(sb),1)]];
+document.getElementById("cmpTable").innerHTML="<tr><th>指標</th><th>"+A.s+" "+A.n+"</th><th>"+B.s+" "+B.n+"</th></tr>"+rows.map(r=>"<tr><td>"+r[0]+"</td><td>"+r[1]+"</td><td>"+r[2]+"</td></tr>").join("");
+document.getElementById("cmpMsg").textContent="正規化：兩檔起點都設 100，只比漲幅不比股價高低。過去走勢不代表未來，示範序列更不代表真實股票。"}
+function swapCompare(){const t=cmpA.value;cmpA.value=cmpB.value;cmpB.value=t;compare()}
+function exportCSV(){const all=series(cur);let csv="day,open,high,low,close,volume\n";all.forEach((d,i)=>csv+=(i+1)+","+fmt(d.o)+","+fmt(d.h)+","+fmt(d.l)+","+fmt(d.c)+","+d.v+"\n");
+const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv"}));a.download=cur.s+"-demo-price.csv";a.click()}
+const GLOSS=[["PE 本益比","股價÷EPS。市場願意為每 1 元獲利付多少錢，太高代表期待已很高。"],["PB 股價淨值比","股價÷每股淨值。低於 1 代表股價比帳面價值便宜，但也可能資產有問題。"],["ROE","股東權益報酬率。股東投入的錢一年賺回百分之幾，長期 >15% 算優秀。"],["ROA","資產報酬率。不管錢是股東的還是借的，資產整體賺錢效率。"],["EPS","每股盈餘。公司淨利除以股數，每一股分到多少獲利。"],["殖利率","每股股利÷股價。像利息一樣，買進後每年配息占成本比例。"],["負債比","負債÷總資產。越高槓桿越大，景氣差時越危險，金融業天生高。"],["RSI","相對強弱指標 0~100。>70 短線過熱、<30 超賣，只是參考不是買賣訊號。"],["MA 均線","過去 N 日平均收盤價。股價在 MA60 之上常被視為中期趨勢偏多。"],["DCF","現金流折現。把未來現金流折回今天估價值，假設決定一切。"],["FCF 自由現金流","營運現金流減資本支出，真正能自由運用的錢。"],["安全邊際","買價比估值再便宜一截，留給自己看錯的空間。"],["夏普比率","每承擔一單位波動換到多少報酬，越高越有效率。"],["最大回撤","從最高點跌到最低點的最大幅度，衡量最痛的時刻。"],["CAGR","年複合成長率。把多年成長平滑成年均速度。"],["PEG","PE÷成長率。把成長算進去看貴不貴，<1 常被視為合理。"]];
+document.getElementById("glossary").innerHTML="<tr><th>名詞</th><th style='text-align:left'>白話</th></tr>"+GLOSS.map(g=>"<tr><td>"+g[0]+"</td><td style='text-align:left'>"+g[1]+"</td></tr>").join("");
+const COV=[["股票查詢 equity.search","✅真運算","12 檔示範資料集關鍵字查詢，查無明說"],["歷史價格 equity.price.historical","🟡子集","250 日示範序列＋K線/折線/區間切換，非即時行情"],["技術指標 MA/RSI/波動/夏普/回撤","✅真運算","由序列即時計算"],["財報表 fundamental.income","🟡子集","5 年營收/淨利＋成長率/CAGR 真計算"],["財務比率 fundamental.ratios","✅真運算","PE/PB/ROE/ROA/殖利率/PEG 可改輸入重算"],["杜邦分解","✅真運算","淨利率×週轉×槓桿"],["股票篩選 screener","✅真運算","5 條件篩選＋5 種排序＋綜合分數"],["DCF 估值","✅真運算","含敏感度表與安全邊際"],["雙股比較","✅真運算","正規化走勢＋比率對照"],["CSV 匯出","✅真運算","下載目前股票 250 日序列"],["總經 economy / FRED","⛔blocked","需 FRED API Key，本頁不假裝"],["加密貨幣 crypto","⛔blocked","需交易所資料源，未串接"],["選擇權 derivatives.options","⛔blocked","需行情源與希臘字母模型，未串接"],["新聞 news","⛔blocked","需新聞 API，未串接"],["真實下單","⛔blocked","本站紙上模擬，永不下單"]];
+document.getElementById("coverage").innerHTML="<tr><th>原版功能</th><th>狀態</th><th style='text-align:left'>說明</th></tr>"+COV.map(c=>"<tr><td>"+c[0]+"</td><td>"+c[1]+"</td><td style='text-align:left'>"+c[2]+"</td></tr>").join("");
+[cmpA,cmpB].forEach((sel,i)=>{sel.innerHTML=STOCKS.map(s=>"<option value='"+s.s+"'>"+s.s+" "+s.n+"</option>").join("");sel.value=i?"NVDA":"2330"});
+render();runScreener();calcDCF();compare();
+</script>
+<div class="wrap" style="padding-top:0">
+<section class="card"><h2>⑧ 投資組合模擬（對應原版 portfolio / quantitative）</h2>
+<p class="mut">選 4 檔、給權重，頁面用各檔 250 日示範序列真算：組合年化報酬、年化波動、夏普、最大回撤、兩兩相關係數。權重會自動正規化到 100%。</p>
+<div class="grid3" id="pfRows"></div>
+<div class="row" style="margin-top:10px"><button onclick="calcPortfolio()">計算組合績效</button>
+<button class="ghost" onclick="pfPreset('equal')">等權重 25/25/25/25</button>
+<button class="ghost" onclick="pfPreset('core')">核心衛星 50/25/15/10</button>
+<button class="ghost" onclick="pfPreset('aggr')">積極型 10/20/30/40</button>
+<button class="ghost" onclick="pfOptimize()">找最低波動權重（網格搜尋）</button></div>
+<canvas id="pfChart" width="1080" height="300" style="margin-top:10px"></canvas>
+<div class="grid3" id="pfOut" style="margin-top:12px"></div>
+<div class="scroll"><table id="pfCorr"></table></div>
+<p class="mut" id="pfMsg"></p></section>
 
-const COVER=[
-["OBB-01","Python SDK 入口 from openbb import obb","子集","顯示對照程式碼，未執行原版"],
-["OBB-02","股票歷史價格 equity.price.historical","mock","圖表＋表格＋匯出，示範數據"],
-["OBB-03","即時報價 equity.price.quote","mock","KPI 最新價／漲跌"],
-["OBB-04","損益表 fundamental.income","mock","財報分頁"],
-["OBB-05","資產負債表 fundamental.balance","mock","財報分頁"],
-["OBB-06","現金流量表 fundamental.cash","mock","財報分頁"],
-["OBB-07","財務比率 fundamental.ratios（P/E、ROE、D/E）","mock","財報分頁＋篩選"],
-["OBB-08","公司簡介 fundamental.profile","子集","僅代號層級，未做簡介頁"],
-["OBB-09","股利 fundamental.dividends","blocked","未做：需供應商數據"],
-["OBB-10","分析師預估 estimates.consensus","blocked","未做：需供應商數據"],
-["OBB-11","機構持股 ownership.institutional","blocked","未做：需供應商數據"],
-["OBB-12","選股篩選 equity.screener","mock","ROE／P/E 篩選可操作"],
-["OBB-13","股票搜尋 equity.search","子集","代號下拉選單替代"],
-["OBB-14","加密貨幣 crypto.price.historical","mock","BTC/ETH/SOL"],
-["OBB-15","外匯 currency.price.historical","mock","EURUSD 等"],
-["OBB-16","宏觀 CPI economy.cpi","mock","宏觀分頁"],
-["OBB-17","宏觀 GDP economy.gdp.nominal","mock","宏觀分頁"],
-["OBB-18","FRED 序列 economy.fred_series","mock","利率／失業率；原版需免費 key"],
-["OBB-19","技術指標 technical.sma/ema","真算","由示範收盤價即時計算"],
-["OBB-20","技術指標 technical.rsi/macd","真算","由示範收盤價即時計算"],
-["OBB-21","新聞 news.company","mock","示範標題"],
-["OBB-22","選擇權 derivatives.options","blocked","未做：鏈數據量大"],
-["OBB-23","固定收益／公債 fixedincome、treasury","子集","宏觀頁含 10Y 殖利率 KPI"],
-["OBB-24","指數／ETF／基金 index、etf、funds","blocked","未做"],
-["OBB-25","供應商切換 provider 參數（100+ 供應商）","子集","7 個供應商選項，換了重算 mock"],
-["OBB-26","OBBject 輸出 to_dataframe/to_dict","子集","CSV／JSON 匯出對照"],
-["OBB-27","REST API openbb-api（:6900）","blocked","未執行原版，僅文件說明"],
-["OBB-28","MCP server openbb-mcp（AI agent）","blocked","未執行原版，僅文件說明"],
-["OBB-29","CLI 終端 openbb-cli","blocked","未執行原版"],
-["OBB-30","OpenBB Workspace 儀表板（商業版）","blocked","商業產品，未重現"],
-];
-$("ctable").innerHTML="<tr><th>編號</th><th>原版功能</th><th>狀態</th><th>說明</th></tr>"+
- COVER.map(([n,f,s,d])=>`<tr><td>${n}</td><td style="text-align:left">${f}</td><td><span class="tag ${s==="blocked"?"blocked":s==="mock"?"mock":"ok"}">${s}</span></td><td style="text-align:left">${d}</td></tr>`).join("");
-const done=COVER.filter(c=>c[2]!=="blocked").length;
-$("coverSummary").innerHTML=`覆蓋率：<b>${done}/${COVER.length}（${Math.round(done/COVER.length*100)}%）</b>有可操作或子集呈現；其中真算（技術指標）2 項、mock 示範數據 ${COVER.filter(c=>c[2]==="mock").length} 項、子集 ${COVER.filter(c=>c[2]==="子集").length} 項、blocked ${COVER.filter(c=>c[2]==="blocked").length} 項（需原版執行／供應商 key／商業版，依規矩不執行不安裝）。`;
-fillSymbols();screen();
+<section class="card"><h2>⑨ 選擇權定價 Black-Scholes（對應 derivatives.options，紙上學習）</h2>
+<div class="grid3">
+<div><label>標的價格 S</label><input id="bsS" type="number" value="100"></div>
+<div><label>履約價 K</label><input id="bsK" type="number" value="105"></div>
+<div><label>到期天數</label><input id="bsT" type="number" value="90"></div>
+<div><label>波動率 %（年化）</label><input id="bsV" type="number" value="25"></div>
+<div><label>無風險利率 %</label><input id="bsR" type="number" value="2"></div>
+<div><label>類型</label><select id="bsType"><option value="call">買權 Call</option><option value="put">賣權 Put</option></select></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="calcBS()">計算權利金與希臘字母</button>
+<button class="ghost" onclick="bsFromStock()">帶入目前股票價與波動</button>
+<button class="ghost" onclick="bsPayoff()">到期損益表</button></div>
+<div class="grid3" id="bsOut" style="margin-top:12px"></div>
+<div class="scroll"><table id="bsTable"></table></div>
+<p class="mut">Black-Scholes 是教科書模型：假設波動固定、無跳空。真實市場有波動率微笑，本站只做學習計算，不提供交易。</p></section>
+
+<section class="card"><h2>⑩ 總經指標判讀練習（對應 economy，示範數據）</h2>
+<p class="mut">原版接 FRED 等資料源抓 CPI、失業率、殖利率曲線。本站給一組示範總經數據，練習「數字→判讀」：改任一數字按判讀，結論跟著變。</p>
+<div class="grid3">
+<div><label>CPI 年增率 %</label><input id="ecCPI" type="number" value="2.4" step="0.1"></div>
+<div><label>失業率 %</label><input id="ecUR" type="number" value="3.4" step="0.1"></div>
+<div><label>政策利率 %</label><input id="ecPR" type="number" value="2.0" step="0.25"></div>
+<div><label>10 年期公債殖利率 %</label><input id="ec10Y" type="number" value="4.3" step="0.1"></div>
+<div><label>2 年期公債殖利率 %</label><input id="ec2Y" type="number" value="3.9" step="0.1"></div>
+<div><label>GDP 成長率 %</label><input id="ecGDP" type="number" value="3.1" step="0.1"></div>
+</div>
+<div class="row" style="margin-top:10px"><button onclick="judgeEconomy()">判讀總經</button>
+<button class="ghost" onclick="ecoPreset('hot')">過熱情境</button>
+<button class="ghost" onclick="ecoPreset('recession')">衰退情境</button>
+<button class="ghost" onclick="ecoPreset('goldilocks')">金髮女孩情境</button></div>
+<div id="ecoOut" style="margin-top:10px"></div></section>
+</div>
+<script>
+const pfSel=["2330","0050","NVDA","1216"],pfW=[40,30,20,10];
+document.getElementById("pfRows").innerHTML=pfSel.map((s,i)=>"<div><label>持股 "+(i+1)+"</label><select id='pfS"+i+"'>"+STOCKS.map(x=>"<option value='"+x.s+"'"+(x.s===s?" selected":"")+">"+x.s+" "+x.n+"</option>").join("")+"</select><label>權重 %</label><input id='pfW"+i+"' type='number' value='"+pfW[i]+"'></div>").join("");
+function pfData(){const sts=[0,1,2,3].map(i=>STOCKS.find(x=>x.s===document.getElementById("pfS"+i).value));
+let w=[0,1,2,3].map(i=>Math.max(0,parseFloat(document.getElementById("pfW"+i).value)||0));const sum=w.reduce((a,b)=>a+b,0)||1;w=w.map(x=>x/sum);
+const rets=sts.map(st=>{const a=series(st),r=[];for(let i=1;i<250;i++)r.push(a[i].c/a[i-1].c-1);return r});
+const port=[];for(let t=0;t<249;t++){let s=0;for(let i=0;i<4;i++)s+=w[i]*rets[i][t];port.push(s)}
+return{sts,w,rets,port}}
+function stats(r){const m=r.reduce((a,b)=>a+b,0)/r.length,sd=Math.sqrt(r.reduce((a,b)=>a+(b-m)*(b-m),0)/r.length);
+let eq=1,peak=1,mdd=0;const curve=[1];r.forEach(x=>{eq*=1+x;curve.push(eq);peak=Math.max(peak,eq);mdd=Math.min(mdd,eq/peak-1)});
+return{annRet:(Math.pow(eq,252/r.length)-1)*100,annVol:sd*Math.sqrt(252)*100,sharpe:sd?m/sd*Math.sqrt(252):0,mdd:mdd*100,total:(eq-1)*100,curve}}
+function calcPortfolio(){const{sts,w,rets,port}=pfData(),s=stats(port);
+const cv=document.getElementById("pfChart"),ctx=cv.getContext("2d");ctx.clearRect(0,0,cv.width,cv.height);
+const curves=[s.curve].concat(sts.map((st,i)=>stats(rets[i]).curve));
+let mx=-1e9,mn=1e9;curves.forEach(c=>c.forEach(v=>{mx=Math.max(mx,v);mn=Math.min(mn,v)}));
+const X=i=>40+i/249*(cv.width-70),Y=v=>20+(mx-v)/(mx-mn)*(cv.height-60);
+const cols=["#38bdf8","#64748b","#94a3b8","#fbbf24","#34d399"];
+curves.forEach((c,ci)=>{ctx.strokeStyle=cols[ci];ctx.lineWidth=ci?1.2:2.6;ctx.beginPath();c.forEach((v,i)=>i?ctx.lineTo(X(i),Y(v)):ctx.moveTo(X(i),Y(v)));ctx.stroke();
+ctx.fillStyle=cols[ci];ctx.font="13px sans-serif";ctx.fillText(ci?" "+sts[ci-1].s+" "+fmt(w[ci-1]*100,0)+"%":"組合",50,24+ci*17)});
+document.getElementById("pfOut").innerHTML=[["組合總報酬（250日）",fmt(s.total,1)+"%","權重正規化後真計算"],["年化報酬",fmt(s.annRet,1)+"%","幾何年化"],["年化波動",fmt(s.annVol,1)+"%","日報酬標準差×√252"],["夏普比率",fmt(s.sharpe),"報酬/波動"],["最大回撤",fmt(s.mdd,1)+"%","最痛一段"],["分散效果","見相關表","相關越低，分散越有效"]].map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("");
+function corr(a,b){const ma=a.reduce((x,y)=>x+y,0)/a.length,mb=b.reduce((x,y)=>x+y,0)/b.length;let n=0,da=0,db=0;for(let i=0;i<a.length;i++){n+=(a[i]-ma)*(b[i]-mb);da+=(a[i]-ma)**2;db+=(b[i]-mb)**2}return n/Math.sqrt(da*db)}
+let h="<tr><th>相關係數</th>"+sts.map(st=>"<th>"+st.s+"</th>").join("")+"</tr>";
+sts.forEach((st,i)=>{h+="<tr><td>"+st.s+"</td>"+sts.map((_,j)=>"<td>"+fmt(corr(rets[i],rets[j]))+"</td>").join("")+"</tr>"});
+document.getElementById("pfCorr").innerHTML=h;
+document.getElementById("pfMsg").textContent="權重："+sts.map((st,i)=>st.s+" "+fmt(w[i]*100,1)+"%").join("、")+"。示範序列算出的績效不代表真實投資結果。"}
+function pfPreset(k){const w=k==="equal"?[25,25,25,25]:k==="core"?[50,25,15,10]:[10,20,30,40];w.forEach((x,i)=>document.getElementById("pfW"+i).value=x);calcPortfolio()}
+function pfOptimize(){let best=null;for(let a=0;a<=100;a+=10)for(let b=0;b<=100-a;b+=10)for(let c=0;c<=100-a-b;c+=10){const d=100-a-b-c;
+[0,1,2,3].forEach(i=>document.getElementById("pfW"+i).value=[a,b,c,d][i]);const s=stats(pfData().port);
+if(!best||s.annVol<best.vol)best={w:[a,b,c,d],vol:s.annVol,ret:s.annRet}}
+best.w.forEach((x,i)=>document.getElementById("pfW"+i).value=x);calcPortfolio();
+document.getElementById("pfMsg").textContent="網格搜尋 286 種權重組合（步進 10%）找到最低波動："+best.w.join("/")+"，年化波動 "+fmt(best.vol,1)+"%、年化報酬 "+fmt(best.ret,1)+"%。最低波動不等於最好，報酬也被壓低了。"}
+function ncdf(x){return 0.5*(1+Math.tanh(x/Math.sqrt(2)*0.7978845608/(1+0.044715*x*x)))}
+function calcBS(){const v=id=>parseFloat(document.getElementById(id).value)||0;const S=v("bsS"),K=v("bsK"),T=v("bsT")/365,vol=v("bsV")/100,r=v("bsR")/100,type=bsType.value;
+if(S<=0||K<=0||T<=0||vol<=0){bsOut.innerHTML="<span class='neg'>S、K、天數、波動率都要大於 0。</span>";return}
+const d1=(Math.log(S/K)+(r+vol*vol/2)*T)/(vol*Math.sqrt(T)),d2=d1-vol*Math.sqrt(T);
+const call=S*ncdf(d1)-K*Math.exp(-r*T)*ncdf(d2),put=K*Math.exp(-r*T)*ncdf(-d2)-S*ncdf(-d1);
+const price=type==="call"?call:put,delta=type==="call"?ncdf(d1):ncdf(d1)-1;
+const gamma=Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI)/(S*vol*Math.sqrt(T));
+const theta=(-(S*Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI)*vol)/(2*Math.sqrt(T))-(type==="call"?1:-1)*r*K*Math.exp(-r*T)*ncdf((type==="call"?1:-1)*d2))/365;
+const vega=S*Math.sqrt(T)*Math.exp(-d1*d1/2)/Math.sqrt(2*Math.PI)/100;
+const intrinsic=type==="call"?Math.max(0,S-K):Math.max(0,K-S);
+bsOut.innerHTML=[[type==="call"?"買權":"賣權"+"權利金",fmt(price)+" 元","內含價值 "+fmt(intrinsic)+"＋時間價值 "+fmt(price-intrinsic)],
+["Delta",fmt(delta,3),"標的漲 1 元，權利金約變 "+fmt(delta,3)+" 元"],["Gamma",fmt(gamma,4),"Delta 變化速度"],
+["Theta（每日）",fmt(theta,4)+" 元","每過一天時間價值流失"],["Vega（波動+1%）",fmt(vega,3)+" 元","波動率升 1% 的影響"],
+["損益兩平點",fmt(type==="call"?K+price:K-price)+" 元","到期標的要到這裡才不虧"]]
+.map(x=>"<div class='kpi'><span>"+x[0]+"</span><b>"+x[1]+"</b><span>"+x[2]+"</span></div>").join("")}
+function bsFromStock(){const a=series(cur),rets=[];for(let i=1;i<250;i++)rets.push(Math.log(a[i].c/a[i-1].c));
+const m=rets.reduce((x,y)=>x+y,0)/rets.length,sd=Math.sqrt(rets.reduce((x,y)=>x+(y-m)**2,0)/rets.length);
+bsS.value=cur.price;bsK.value=Math.round(cur.price*1.05);bsV.value=fmt(sd*Math.sqrt(252)*100,0);calcBS()}
+function bsPayoff(){calcBS();const v=id=>parseFloat(document.getElementById(id).value)||0;const S=v("bsS"),K=v("bsK"),type=bsType.value;
+const prem=parseFloat(bsOut.querySelector("b").textContent)||0;let h="<tr><th>到期標的價</th><th>買方損益</th><th>賣方損益</th></tr>";
+for(let f=0.7;f<=1.301;f+=0.05){const st=S*f,pay=type==="call"?Math.max(0,st-K):Math.max(0,K-st);
+h+="<tr><td>"+fmt(st,0)+"</td><td class='"+(pay-prem>=0?"pos":"neg")+"'>"+fmt(pay-prem)+"</td><td class='"+(prem-pay>=0?"pos":"neg")+"'>"+fmt(prem-pay)+"</td></tr>"}
+bsTable.innerHTML=h}
+function judgeEconomy(){const v=id=>parseFloat(document.getElementById(id).value)||0;
+const cpi=v("ecCPI"),ur=v("ecUR"),pr=v("ecPR"),y10=v("ec10Y"),y2=v("ec2Y"),gdp=v("ecGDP"),spread=y10-y2,real=pr-cpi;
+const lines=[];
+lines.push("實質政策利率 = "+fmt(pr,2)+"% − CPI "+fmt(cpi,1)+"% = <b>"+fmt(real,2)+"%</b>："+(real>1?"貨幣政策偏緊，壓抑通膨也壓成長。":real>0?"中性偏緊。":"實質利率為負，政策偏寬鬆，留意通膨回頭。"));
+lines.push("殖利率曲線 10Y−2Y = <b>"+fmt(spread,2)+"%</b>："+(spread<0?"倒掛，歷史上常出現在衰退之前（領先指標，非保證）。":spread<0.5?"平坦，市場對未來成長保守。":"正常陡峭，市場預期成長與通膨回升。"));
+lines.push("失業率 "+fmt(ur,1)+"%："+(ur<4?"勞動市場緊俏，薪資通膨壓力在。":ur<5.5?"接近充分就業。":"偏高，景氣降溫訊號。"));
+lines.push("GDP 成長 "+fmt(gdp,1)+"%："+(gdp>3?"強勁成長。":gdp>1?"溫和成長。":gdp>0?"接近停滯。":"負成長，衰退區。"));
+lines.push("CPI "+fmt(cpi,1)+"%："+(cpi>4?"通膨過高，央行傾向升息。":cpi>2.5?"略高於 2% 目標。":cpi>=1.5?"接近央行 2% 目標。":"通膨過低，通縮風險。"));
+const score=(cpi>4?-2:cpi>2.5?-1:1)+(gdp>2?1:gdp<0?-2:0)+(spread<0?-2:1)+(ur>5.5?-1:1);
+lines.push("<b>綜合判讀分數 "+score+"</b>（教學用簡化評分）："+(score>=3?"環境對風險資產友善。":score>=0?"中性，選股重於選市。":"逆風，防守優先。"));
+ecoOut.innerHTML="<ul>"+lines.map(l=>"<li>"+l+"</li>").join("")+"</ul>"}
+function ecoPreset(k){const set=o=>{ecCPI.value=o[0];ecUR.value=o[1];ecPR.value=o[2];ec10Y.value=o[3];ec2Y.value=o[4];ecGDP.value=o[5];judgeEconomy()};
+if(k==="hot")set([6.5,3.2,5.25,4.8,5.1,3.8]);else if(k==="recession")set([1.2,6.8,1.0,3.2,3.6,-1.5]);else set([2.1,3.8,2.5,4.1,3.4,2.6])}
+calcPortfolio();calcBS();judgeEconomy();
 </script></body></html>
